@@ -31,6 +31,21 @@ export function assembleScalesForModel(model: Model): VgScale[] {
     const {name, type, selectionExtent, domains: _d, range: _r, reverse, ...otherScaleProps} = scale;
     const range = assembleScaleRange(scale.range, name, channel, model);
 
+    // On a full turn the two endpoints are the same position. Center each category in its sector.
+    if (
+      channel === 'theta' &&
+      type === 'point' &&
+      otherScaleProps.padding === undefined &&
+      otherScaleProps.paddingOuter === undefined &&
+      Array.isArray(range) &&
+      range.length === 2 &&
+      typeof range[0] === 'number' &&
+      typeof range[1] === 'number' &&
+      Math.abs(range[1] - range[0]) === 2 * Math.PI
+    ) {
+      otherScaleProps.padding = 0.5;
+    }
+
     const domain = assembleDomain(model, channel);
     const domainRaw = selectionExtent
       ? assembleSelectionScaleDomain(model, selectionExtent, scaleComponent, domain)
